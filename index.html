@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gabriel Lindental – Réseaux et cybersécurité</title>
+<meta name="description" content="Portfolio de Gabriel Lindental, étudiant en BTS SIO option SISR : réseaux, systèmes et cybersécurité.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main>
+<section id="accueil" class="hero">
+  <div class="hero-card" id="heroCard">
+  <header class="top">
+    <span>BTS SIO · SISR</span>
+    <a href="#contact">Contact</a>
+    <span id="clock">--:--:--, FR</span>
+  </header>
+    <h1><span class="l1">Gabriel</span><span class="l2">Lindental</span></h1>
+    <div class="intro">
+      <p>Je suis Gabriel, étudiant en BTS Services informatiques aux organisations, option SISR. J'explore l'espace entre réseaux, systèmes et sécurité : là où une configuration précise, une analyse rigoureuse et une documentation claire rendent une infrastructure plus fiable.</p>
+      <p>Animé par la curiosité et la conviction que chaque détail compte, je monte mes propres laboratoires pour observer, tester et comprendre ce qui circule vraiment sur un réseau.</p>
+    </div>
+    <div class="hero-foot"><span>Introduction</span><span id="pct">0 %</span></div>
+  </div>
+</section>
+
+<div class="sheet">
+<section id="apropos" class="sec">
+  <h2 class="big rv">À propos</h2>
+  <div class="cols">
+    <article class="rv"><h3>Mon parcours <i>→</i></h3><span class="chip">BTS SIO · SISR</span><p>Étudiant en BTS Services informatiques aux organisations, option SISR. Je me forme à l'administration des systèmes et des réseaux : installation de serveurs, configuration réseau, sécurité et supervision.</p></article>
+    <article class="rv"><h3>Ce que je recherche <i>→</i></h3><span class="chip">Stage / alternance</span><p>Un [stage / alternance] pour contribuer à des projets concrets, progresser aux côtés d'une équipe réseaux et sécurité et envisager de poursuivre après mes études auprès de l'entreprise.</p></article>
+    <article class="rv"><h3>Centres d'intérêt <i>→</i></h3><span class="chip">VM · Cyber · MAO</span><p>Je m'intéresse aux machines virtuelles et à la cybersécurité : monter des labos, comprendre comment circule le trafic réseau et repérer ce qui peut être exposé. À côté, je produis de la musique sur des logiciels de MAO.</p></article>
+    <article class="rv"><h3>Façon de travailler <i>→</i></h3><span class="chip">Méthode</span><p>Observer, tester, documenter. J'avance avec méthode, je vérifie mes hypothèses et je partage ce que j'apprends.</p></article>
+  </div>
+</section>
+
+<section id="competences" class="skills">
+  <div class="sk-bgs"></div>
+  <h2 class="big rv">Compétences</h2>
+  <div class="stage" id="stage"></div>
+  <div class="cap">
+    <button id="skPrev" aria-label="Compétence précédente">←</button>
+    <span id="skName"></span>
+    <button id="skNext" aria-label="Compétence suivante">→</button>
+  </div>
+  <p class="desc" id="skDesc"></p>
+  <p class="count" id="skCount"></p>
+</section>
+
+<section id="projets" class="sec">
+  <h2 class="big rv">Projets</h2>
+  <div class="rows">
+    <a class="row rv" href="#"><span>01</span><h3>Labo réseau Asteria</h3><p>Deux VM Debian pour observer les échanges HTTP, capturer les paquets et comprendre le trafic réseau.</p><em>Debian · tcpdump · Wireshark →</em></a>
+    <a class="row rv" href="#"><span>02</span><h3>Ce portfolio</h3><p>Un espace pour présenter mon parcours, documenter mes réalisations et partager ma progression technique.</p><em>HTML · CSS · Figma →</em></a>
+    <a class="row rv" href="#"><span>03</span><h3>[Ton projet]</h3><p>Le prochain terrain d'expérimentation : une idée à préciser, des tests à mener et de nouvelles choses à apprendre.</p><em>À définir →</em></a>
+  </div>
+</section>
+</div>
+
+<section id="contact" class="light">
+  <div class="lt-top"><span>Folio : 01</span><span>Gabriel Lindental</span><span>©2026</span></div>
+  <div class="mailbox"><i>+</i><i>+</i><i>+</i><i>+</i>
+    <a class="mail" href="mailto:lindentalgabriel@gmail.com">lindentalgabriel@gmail.com</a>
+  </div>
+  <div class="lt-bot">
+    <p>Une opportunité de [stage / alternance], une question ou une idée à partager ?<br>Je serais ravi d'échanger avec vous.</p>
+    <div class="lt-links"><a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://github.com/" target="_blank" rel="noopener">GitHub ↗</a><a href="#accueil">Retour en haut ↑</a></div>
+  </div>
+</section>
+</main>
+
+<div class="pill" aria-label="Navigation entre sections">
+  <button id="secPrev" aria-label="Section précédente">←</button><span id="secLabel">Introduction</span><button id="secNext" aria-label="Section suivante">→</button>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
