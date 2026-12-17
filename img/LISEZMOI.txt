@@ -1,0 +1,13 @@
+Captures à déposer dans ce dossier (mêmes noms) :
+glpi-1.png  ->  Liste des tickets
+glpi-2.png  ->  Ticket résolu
+glpi-3.png  ->  Tableau de bord
+portfolio-1.png  ->  Page d’accueil
+portfolio-2.png  ->  Version mobile
+portfolio-3.png  ->  Dépôt GitHub
+referencement-1.png  ->  Audit SEO
+referencement-2.png  ->  Google Analytics 4
+referencement-3.png  ->  Tableau de bord
+serveur-1.png  ->  Schéma de l’architecture
+serveur-2.png  ->  Site de l’entreprise
+serveur-3.png  ->  Interface GLPI
