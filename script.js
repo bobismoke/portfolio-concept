@@ -51,10 +51,12 @@ if($('#secPrev')){
 }
 
 /* première page : le contenu s'éloigne légèrement, le fond reste plein écran */
-const card=$('#heroCard'),content=$('#heroContent'),shade=$('#shade'),pct=$('#pct'),label=$('#secLabel');let tick=false;
+const card=$('#heroCard'),content=$('#heroContent'),shade=$('#shade'),pct=$('#pct'),label=$('#secLabel'),bar=$('.top'),ct=$('#contact');let tick=false;
 function update(){
   tick=false;
   const y=scrollY,p=Math.min(1,Math.max(0,y/vh));
+  if(ct){const hb=bar.offsetHeight,up=Math.max(-hb-14,Math.min(0,ct.getBoundingClientRect().top-hb-(document.body.classList.contains('page')?300:0)));bar.style.setProperty('--up',up.toFixed(1)+'px')}
+  if(card){const hb=bar?bar.offsetHeight:64,s=Math.min(1,Math.max(0,y/Math.max(1,vh-hb)));document.documentElement.style.setProperty('--bar',(s*s*(3-2*s)).toFixed(3))}
   if(card){
     const hidden=y>vh+40;
     card.style.visibility=hidden?'hidden':'';
