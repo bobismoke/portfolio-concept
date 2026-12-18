@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* apparition au scroll */
-const rv=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rv.unobserve(e.target)}}),{threshold:.15});
+const rv=new IntersectionObserver(es=>es.filter(e=>e.isIntersecting).forEach((e,i)=>{e.target.style.transitionDelay=(i*80)+'ms';e.target.classList.add('in');rv.unobserve(e.target)}),{threshold:.15});
 $$('.rv').forEach(el=>rv.observe(el));
 
 /* heure (en haut à droite) */
@@ -64,7 +64,7 @@ function update(){
   }
   if(pct){const t=Math.round(maxY>0?y/maxY*100:0)+' %';if(pct.textContent!==t)pct.textContent=t}
   let a=0;for(let i=1;i<secs.length;i++)if(tops[i]-y<=vh*.5)a=i;
-  if(label&&a!==si){si=a;label.textContent=names[a];document.body.classList.toggle('on-light',a===secs.length-1)}
+  if(label&&a!==si){si=a;label.textContent=names[a];if(!calm)label.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.16,1,.3,1)'});document.body.classList.toggle('on-light',a===secs.length-1)}
 }
 function measure(){
   vh=innerHeight;maxY=document.documentElement.scrollHeight-vh;
@@ -96,27 +96,80 @@ const slides=SK.map(([f,t])=>{
   const b=document.createElement('div');b.style.backgroundImage=`url(images/skills/bg/${f}.jpg)`;bgs.appendChild(b);
   return s});
 const bgEls=[...bgs.children];
-function render(){
+/* position continue (en nombre de diapos) : le doigt la pilote 1:1, puis un ressort prend le relais avec la vitesse du geste */
+let pos=0,vel=0,target=0,raf=0,lastT=0,drag=null,shown=-1;
+const step=()=>slides[0].offsetWidth+2;
+const wrap=o=>{o=((o%n)+n)%n;return o>n/2?o-n:o};
+const fade=el=>{if(!calm)el.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.16,1,.3,1)'})};
+function paint(){
+  const k=Math.round(pos),idx=((k%n)+n)%n;
   slides.forEach((s,i)=>{
-    let o=((i-cur)%n+n)%n;if(o>n/2)o-=n;
-    s.style.setProperty('--o',o);
+    const o=wrap(i-pos);
+    const a=Math.abs(o),e=1-Math.min(a,1); /* e : 1 au centre, 0 sur les côtés */
+    s.style.setProperty('--o',o.toFixed(4));
+    /* trois feuilles posées : celle qu'on prend se rapproche (de 15 % plus grande, un peu relevée, plus lumineuse, ombre plus profonde) */
+    s.style.setProperty('--e',e.toFixed(4));
+    s.style.setProperty('--s',(1-.15*(1-e)).toFixed(4));
+    s.style.setProperty('--op',(a<=1?1:Math.max(0,1-(a-1)/.7)).toFixed(3));
+    s.classList.toggle('far',Math.abs(o)>2.2);
+  });
+  if(idx===shown)return;
+  const first=shown<0;shown=idx;
+  slides.forEach((s,i)=>{
+    const o=wrap(i-idx);
     s.classList.toggle('on',o===0);s.classList.toggle('near',Math.abs(o)===1);
     s.setAttribute('aria-hidden',Math.abs(o)>1);
     bgEls[i].classList.toggle('on',o===0);
-    s.onclick=()=>{if(o!==0){cur=i;render()}};
   });
-  $('#skName').textContent=SK[cur][1];$('#skDesc').textContent=SK[cur][2];
-  $('#skCount').textContent=String(cur+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
+  $('#skName').textContent=SK[idx][1];$('#skDesc').textContent=SK[idx][2];
+  $('#skCount').textContent=String(idx+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
+  if(!first){fade($('#skName'));fade($('#skDesc'))}
 }
-const go=d=>{cur=(cur+d+n)%n;render()};
+/* ressort critique (sans rebond) : se relance depuis la position et la vitesse actuelles, donc interruptible à tout moment */
+function tick(t){
+  const dt=Math.min((t-lastT)/1000||.016,.034),w=2*Math.PI/.46;lastT=t;
+  for(let i=0;i<2;i++){vel+=(-w*w*(pos-target)-2*w*vel)*dt/2;pos+=vel*dt/2}
+  if(Math.abs(pos-target)<.0006&&Math.abs(vel)<.006){pos=target;vel=0;raf=0;paint();return}
+  paint();raf=requestAnimationFrame(tick);
+}
+function settle(){
+  if(calm){pos=target;vel=0;paint();return}
+  if(!raf){lastT=performance.now();raf=requestAnimationFrame(tick)}
+}
+const go=d=>{target=Math.round(target)+d;settle()};
 $('#skPrev').onclick=()=>go(-1);$('#skNext').onclick=()=>go(1);
+slides.forEach((s,i)=>s.onclick=()=>{const o=Math.round(wrap(i-pos));if(o){target=Math.round(pos)+o;settle()}});
 stage.addEventListener('animationend',e=>{if(e.animationName==='fill')go(1)});
-let x0=null;
-stage.addEventListener('pointerdown',e=>x0=e.clientX);
-stage.addEventListener('pointerup',e=>{if(x0!==null&&Math.abs(e.clientX-x0)>40)go(e.clientX<x0?1:-1);x0=null});
-render();
+
+/* glisser : 1:1 avec le doigt, puis on projette où le geste voulait aller */
+const project=(v,d=.998)=>v/1000*d/(1-d);
+stage.addEventListener('pointerdown',e=>{
+  if(e.button)return;
+  cancelAnimationFrame(raf);raf=0;vel=0;target=pos; /* on attrape la diapo là où elle est */
+  drag={x:e.clientX,p:pos,moved:false,h:[[e.timeStamp,e.clientX]]};
+});
+stage.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.x;
+  if(!drag.moved){if(Math.abs(dx)<8)return;drag.moved=true;stage.setPointerCapture(e.pointerId);stage.classList.add('drag')}
+  drag.h.push([e.timeStamp,e.clientX]);if(drag.h.length>6)drag.h.shift();
+  pos=drag.p-dx/step();paint();
+});
+const release=e=>{
+  if(!drag)return;
+  const d=drag;drag=null;stage.classList.remove('drag');
+  if(!d.moved){target=Math.round(pos);if(pos!==target)settle();return}
+  const h=d.h,a=h[0],b=h[h.length-1],dt=(b[0]-a[0])/1000;
+  const v=dt>.01?-(b[1]-a[1])/dt/step():0; /* diapos par seconde */
+  const proj=Math.max(-2,Math.min(2,project(v)));
+  target=Math.round(pos+proj);vel=v;settle();
+};
+stage.addEventListener('pointerup',release);stage.addEventListener('pointercancel',release);
+stage.addEventListener('dragstart',e=>e.preventDefault());
+paint();
 }
 
 /* carrousel en pause quand il est hors écran */
 const vis=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('pause',!e.isIntersecting)));
 $$('#competences').forEach(el=>vis.observe(el));
+
